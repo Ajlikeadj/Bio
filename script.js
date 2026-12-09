@@ -65,10 +65,17 @@
   var g=document.getElementById('gate');
   if(g){ var seen=false; try{seen=sessionStorage.getItem('cb-in')==='1'}catch(e){}
     if(seen||matchMedia('(prefers-reduced-motion:reduce)').matches){ g.remove(); }
-    else{ g.hidden=false; var num=document.getElementById('pct'), fill=document.getElementById('fill'), t0=performance.now();
-      (function tick(now){ var p=Math.min(1,(now-t0)/1300); num.textContent=Math.round(p*100)+'%'; fill.style.width=p*100+'%';
-        if(p<1) requestAnimationFrame(tick);
-        else{ g.classList.add('out'); try{sessionStorage.setItem('cb-in','1')}catch(e){} setTimeout(function(){g.remove()},600); } })(t0); } }
+    else{ g.hidden=false; var num=document.getElementById('pct'), fill=document.getElementById('fill'), t0=Date.now(), done=false;
+      var finish=function(){ if(done) return; done=true;
+        num.textContent='100%'; fill.style.width='100%';
+        g.classList.add('out'); try{sessionStorage.setItem('cb-in','1')}catch(e){}
+        setTimeout(function(){ if(g.parentNode) g.remove(); },600); };
+      var step=function(){ var p=Math.min(1,(Date.now()-t0)/1300);
+        num.textContent=Math.round(p*100)+'%'; fill.style.width=p*100+'%';
+        if(p<1) setTimeout(step,32); else finish(); };
+      step();
+      // safety: never let the overlay trap the page
+      setTimeout(finish,2200); } }
 
   // status bar: current section and scroll percentage
   var ind=document.createElement('div'); ind.className='ind'; ind.setAttribute('aria-hidden','true');
